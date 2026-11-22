@@ -36,7 +36,7 @@ foundation() {
     sudo reflector --country US,CA --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist || warn "reflector failed; keeping current mirrors"
     sudo pacman -Syu --noconfirm
 
-    pac git base-devel openssh man-db curl wl-clipboard eza fzf ripgrep fd mise uv stow bat starship git-delta jq yq zip unzip 7zip unrar tree-sitter-cli neovim pacman-contrib btop rocm-smi-lib libnotify github-cli
+    pac git base-devel openssh man-db curl wl-clipboard eza fzf ripgrep fd mise uv stow bat starship git-delta jq yq zip unzip 7zip unrar tree-sitter-cli neovim pacman-contrib btop rocm-smi-lib libnotify github-cli pre-commit git-lfs
 
     if ! paru -V >/dev/null 2>&1; then
         msg "bootstrapping paru"
