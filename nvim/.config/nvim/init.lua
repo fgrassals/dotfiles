@@ -95,6 +95,7 @@ vim.pack.add({
   "https://github.com/lewis6991/gitsigns.nvim",
   "https://github.com/nvim-lua/plenary.nvim",
   "https://github.com/NeogitOrg/neogit",
+  "https://github.com/esmuellert/codediff.nvim",
   "https://github.com/stevearc/conform.nvim",
   "https://github.com/MunifTanjim/nui.nvim",
   "https://github.com/nvim-neo-tree/neo-tree.nvim",
@@ -232,7 +233,10 @@ require("fzf-lua").setup()
 
 -- # git
 require("gitsigns").setup()
-require("neogit").setup()
+require("neogit").setup({
+  integrations = { codediff = true },
+  diff_viewer = "codediff",
+})
 
 -- neo-tree
 require("neo-tree").setup({
