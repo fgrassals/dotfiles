@@ -393,8 +393,8 @@ vim.keymap.set("n", "<leader>ud", function() vim.pack.update() end, { desc = "Up
 ------ Autocommands ------
 --------------------------
 -- highlight on yank
-vim.api.nvim_create_autocmd("TextYankPost", {
-  callback = function() vim.hl.on_yank() end,
+vim.api.nvim_create_autocmd(vim.fn.has("nvim-0.13") == 1 and { "TextYankPost", "TextPutPost" } or "TextYankPost", {
+  callback = function() (vim.hl.hl_op or vim.hl.on_yank)() end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {

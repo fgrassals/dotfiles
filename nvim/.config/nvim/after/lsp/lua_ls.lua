@@ -1,13 +1,11 @@
 return {
   settings = {
     Lua = {
-      runtime = { version = 'LuaJIT' },
+      runtime = { version = "LuaJIT" },
       workspace = {
-        ignoreSubmodules = true,
-        library = { vim.env.VIMRUNTIME },
-        -- workspace = { checkThirdParty = false },
-        telemetry = { enable = false },
-      }
-    }
-  }
+        checkThirdParty = false,
+        library = vim.api.nvim_get_runtime_file("", true),
+      },
+    },
+  },
 }
