@@ -43,6 +43,7 @@ vim.o.statusline = "%{v:lua.FileIcon()} %f %m %= %{%v:lua.vim.ui.progress_status
 -- search
 vim.o.ignorecase = true
 vim.o.smartcase = true
+vim.o.grepprg = "rg --vimgrep --smart-case"
 
 -- indentation
 vim.o.expandtab = true
@@ -154,13 +155,21 @@ require("nvim-treesitter").install({
   "dockerfile",
   "gitignore",
   "go",
+  "gomod",
+  "gosum",
+  "gowork",
+  "gotmpl",
+  "gitcommit",
+  "git_rebase",
+  "git_config",
   "html",
+  "htmldjango",
   "java",
   "javascript",
+  "jsdoc",
   "json",
   "make",
   "python",
-  "query",
   "regex",
   "ruby",
   "sql",
@@ -169,6 +178,7 @@ require("nvim-treesitter").install({
   "typescript",
   "yaml",
 })
+require("nvim-treesitter").update()
 
 require("nvim-treesitter-textobjects").setup({
   move = { set_jumps = true },
@@ -188,7 +198,7 @@ require("mason-tool-installer").setup({
 
 require("conform").setup({
   formatters_by_ft = {
-    python = { "ruff_fix", "ruff_format", "ruff_organize_imports" },
+    python = { "ruff_format", "ruff_organize_imports" },
     lua = { "stylua" },
     go = { "gofmt" },
   },
