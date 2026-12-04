@@ -19,24 +19,15 @@ vim.o.splitright = true
 vim.o.laststatus = 3
 vim.o.breakindent = true
 vim.o.linebreak = true
-vim.o.diffopt = "internal,filler,closeoff,vertical"
 vim.o.list = true
 vim.o.listchars = "tab:  ,leadtab:▏ ,trail:·,extends:…,precedes:…"
 vim.o.fillchars = "eob: "
 vim.o.mouse = "a"
+vim.opt.diffopt:append("vertical")
 
 -- status line
-function _G.FileIcon()
-  local ok, icons = pcall(require, "mini.icons")
-  if not ok then
-    return ""
-  end
-  return icons.get("filetype", vim.bo.filetype) or ""
-end
-
-function _G.GitBranch() return vim.b.gitsigns_head or "" end
-
-vim.o.statusline = "%{v:lua.FileIcon()} %f %m %= %{%v:lua.vim.ui.progress_status()%}  %{v:lua.GitBranch()}  %{%v:lua.vim.diagnostic.status()%}  %l,%c"
+function _G.FileIcon() return require("mini.icons").get("filetype", vim.bo.filetype) or "" end
+vim.o.statusline = "%{v:lua.FileIcon()} %f %m %= %{%v:lua.vim.ui.progress_status()%}  %{get(b:,'gitsigns_head','')}  %{%v:lua.vim.diagnostic.status()%}  %l,%c"
 
 -- search
 vim.o.ignorecase = true
@@ -201,8 +192,11 @@ require("mason-lspconfig").setup({
 })
 require("mason-tool-installer").setup({
   ensure_installed = {
-    "ruff",
     "stylua",
+    "djlint",
+    "prettierd",
+    "goimports",
+    "gofumpt",
   },
 })
 
@@ -220,7 +214,7 @@ require("conform").setup({
     json = prettier,
     yaml = prettier,
     lua = { "stylua" },
-    go = { "goimpoprts", "gofumpt" },
+    go = { "goimports", "gofumpt" },
   },
   format_on_save = {
     timeout_ms = 500,
