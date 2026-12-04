@@ -21,11 +21,9 @@ vim.o.breakindent = true
 vim.o.linebreak = true
 vim.o.diffopt = "internal,filler,closeoff,vertical"
 vim.o.list = true
-vim.o.listchars = "tab:» ,trail:·,extends:…,precedes:…"
+vim.o.listchars = "tab:  ,leadtab:▏ ,trail:·,extends:…,precedes:…"
 vim.o.fillchars = "eob: "
 vim.o.mouse = "a"
-vim.opt.list = true
-vim.opt.listchars:append({ leadmultispace = "▏   " })
 
 -- status line
 function _G.FileIcon()
@@ -332,3 +330,8 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 vim.api.nvim_create_autocmd("FileType", {
   callback = function() pcall(vim.treesitter.start) end,
 })
+
+-- indent guide every `shiftwidth` columns
+local function set_indent_guide() vim.opt_local.listchars:append({ leadmultispace = "▏" .. (" "):rep(vim.fn.shiftwidth() - 1) }) end
+vim.api.nvim_create_autocmd("BufWinEnter", { callback = set_indent_guide })
+vim.api.nvim_create_autocmd("OptionSet", { pattern = { "shiftwidth", "tabstop" }, callback = set_indent_guide })
