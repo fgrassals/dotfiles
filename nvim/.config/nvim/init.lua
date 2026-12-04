@@ -230,6 +230,7 @@ require("gitsigns").setup()
 require("neogit").setup({
   integrations = { codediff = true },
   diff_viewer = "codediff",
+  graph_style = "kitty",
 })
 
 -- neo-tree
@@ -275,9 +276,18 @@ vim.keymap.set("n", "<leader><leader>", fzf.lsp_live_workspace_symbols, { desc =
 vim.keymap.set("n", "<leader>fw", fzf.grep_cword, { desc = "Grep word" })
 
 -- git
+local gs = require("gitsigns")
 vim.keymap.set("n", "<leader>gg", "<cmd>Neogit<cr>", { desc = "Neogit" })
 vim.keymap.set("n", "<leader>gc", "<cmd>Neogit commit<cr>", { desc = "Neogit commit" })
-vim.keymap.set("n", "<leader>gb", function() require("gitsigns").blame() end, { desc = "Blame file" })
+vim.keymap.set("n", "<leader>gb", function() gs.blame() end, { desc = "Blame file" })
+vim.keymap.set("n", "]h", function() gs.nav_hunk("next") end, { desc = "Next hunk" })
+vim.keymap.set("n", "[h", function() gs.nav_hunk("prev") end, { desc = "Prev hunk" })
+vim.keymap.set("n", "<leader>hs", gs.stage_hunk, { desc = "Stage/unstage hunk" })
+vim.keymap.set("n", "<leader>hr", gs.reset_hunk, { desc = "Reset hunk" })
+vim.keymap.set("v", "<leader>hs", function() gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") }) end, { desc = "Stage lines" })
+vim.keymap.set("v", "<leader>hr", function() gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") }) end, { desc = "Reset lines" })
+vim.keymap.set("n", "<leader>hp", gs.preview_hunk_inline, { desc = "Preview hunk" })
+vim.keymap.set({ "o", "x" }, "ih", gs.select_hunk, { desc = "Hunk" })
 
 -- lsp
 vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Definition" })
