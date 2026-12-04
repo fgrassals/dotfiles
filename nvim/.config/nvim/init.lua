@@ -39,6 +39,10 @@ vim.o.expandtab = true
 vim.o.tabstop = 2
 vim.o.shiftwidth = 2
 
+-- folds
+vim.o.foldlevelstart = 99 -- files open fully unfolded
+vim.o.foldtext = ""
+
 -- timing
 vim.o.updatetime = 250
 vim.o.timeoutlen = 400
@@ -70,6 +74,9 @@ vim.diagnostic.config({
   virtual_text = { current_line = true },
 })
 
+-- edit open/closing stuff at the same time for lsps that support it
+vim.lsp.linked_editing_range.enable(true)
+
 ---------------------
 ------ Plugins ------
 ---------------------
@@ -91,6 +98,7 @@ vim.pack.add({
   "https://github.com/MunifTanjim/nui.nvim",
   "https://github.com/nvim-neo-tree/neo-tree.nvim",
   { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("^1") },
+  "https://github.com/b0o/SchemaStore.nvim",
 })
 
 vim.cmd("packadd nvim.undotree")
@@ -109,31 +117,80 @@ require("catppuccin").setup({
 })
 vim.cmd.colorscheme("catppuccin-macchiato")
 
-require("mini.icons").setup()
-MiniIcons.mock_nvim_web_devicons()
-MiniIcons.tweak_lsp_kind()
+local icons = require("mini.icons")
+icons.setup()
+icons.mock_nvim_web_devicons()
+icons.tweak_lsp_kind()
 
-require("mini.misc").setup()
-MiniMisc.setup_auto_root()
-MiniMisc.setup_restore_cursor()
-MiniMisc.setup_termbg_sync()
+local misc = require("mini.misc")
+misc.setup()
+misc.setup_auto_root()
+misc.setup_termbg_sync()
+misc.setup_restore_cursor()
 
 require("mini.move").setup()
 require("mini.pairs").setup()
-require("mini.extra").setup()
 
-local spec_ts = require("mini.ai").gen_spec.treesitter
-require("mini.ai").setup({
+local extra = require("mini.extra")
+local ai = require("mini.ai")
+
+local spec_ts = ai.gen_spec.treesitter
+local extra_ai = extra.gen_ai_spec
+
+ai.setup({
   custom_textobjects = {
     f = spec_ts({ a = "@function.outer", i = "@function.inner" }),
     c = spec_ts({ a = "@class.outer", i = "@class.inner" }),
     a = spec_ts({ a = "@parameter.outer", i = "@parameter.inner" }),
+    g = extra_ai.buffer(),
+    i = extra_ai.indent(),
+    D = extra_ai.diagnostic(),
+    N = extra_ai.number(),
   },
 })
 
 require("mini.surround").setup()
-require("mini.bracketed").setup()
 require("mini.cursorword").setup()
+require("mini.bracketed").setup({
+  comment = { suffix = "" }, -- no [c ]c [C ]C
+  diagnostic = { suffix = "" },
+  multicursor = { suffix = "" },
+})
+
+local clue = require("mini.clue")
+clue.setup({
+  triggers = {
+    { mode = "n", keys = "<Leader>" },
+    { mode = "x", keys = "<Leader>" },
+    { mode = "n", keys = "\\" },
+    { mode = "n", keys = "g" },
+    { mode = "x", keys = "g" },
+    { mode = "n", keys = "[" },
+    { mode = "n", keys = "]" },
+    { mode = "n", keys = "z" },
+    { mode = "x", keys = "z" },
+    { mode = "n", keys = "<C-w>" },
+    { mode = "n", keys = '"' },
+    { mode = "n", keys = "'" },
+    { mode = "n", keys = "`" },
+    { mode = "i", keys = "<C-r>" },
+  },
+  clues = {
+    clue.gen_clues.g(),
+    clue.gen_clues.z(),
+    clue.gen_clues.windows(),
+    clue.gen_clues.square_brackets(),
+    clue.gen_clues.marks(),
+    clue.gen_clues.registers(),
+    clue.gen_clues.builtin_completion(),
+    { mode = "n", keys = "<Leader>f", desc = "+find" },
+    { mode = "n", keys = "<Leader>g", desc = "+git" },
+    { mode = "n", keys = "<Leader>h", desc = "+hunks" },
+    { mode = "n", keys = "<Leader>c", desc = "+code" },
+    { mode = "n", keys = "<Leader>b", desc = "+buffer" },
+  },
+  window = { delay = 400 },
+})
 
 -- # treesitter
 require("nvim-treesitter").install({
@@ -168,13 +225,10 @@ require("nvim-treesitter").install({
   "yaml",
 })
 require("nvim-treesitter").update()
-
-require("nvim-treesitter-textobjects").setup({
-  move = { set_jumps = true },
-})
+require("nvim-treesitter-textobjects").setup()
 
 -- # LSPs
-require("mason").setup()
+require("mason").setup({ PATH = "append" })
 require("mason-lspconfig").setup({
   ensure_installed = {
     "ty",
@@ -182,6 +236,7 @@ require("mason-lspconfig").setup({
     "djlsp",
     "gopls",
     "lua_ls",
+    "html",
     "cssls",
     "jsonls",
     "yamlls",
@@ -224,6 +279,7 @@ require("conform").setup({
 
 -- # fuzzy finder
 require("fzf-lua").setup()
+require("fzf-lua").register_ui_select()
 
 -- # git
 require("gitsigns").setup()
@@ -279,7 +335,7 @@ vim.keymap.set("n", "<leader>fw", fzf.grep_cword, { desc = "Grep word" })
 local gs = require("gitsigns")
 vim.keymap.set("n", "<leader>gg", "<cmd>Neogit<cr>", { desc = "Neogit" })
 vim.keymap.set("n", "<leader>gc", "<cmd>Neogit commit<cr>", { desc = "Neogit commit" })
-vim.keymap.set("n", "<leader>gb", function() gs.blame() end, { desc = "Blame file" })
+vim.keymap.set("n", "<leader>gb", gs.blame, { desc = "Blame file" })
 vim.keymap.set("n", "]h", function() gs.nav_hunk("next") end, { desc = "Next hunk" })
 vim.keymap.set("n", "[h", function() gs.nav_hunk("prev") end, { desc = "Prev hunk" })
 vim.keymap.set("n", "<leader>hs", gs.stage_hunk, { desc = "Stage/unstage hunk" })
@@ -300,6 +356,7 @@ vim.keymap.set("n", "\\u", "<cmd>Undotree<cr>", { desc = "Toggle Undotree" })
 vim.keymap.set("n", "\\e", "<cmd>Neotree toggle<cr>", { desc = "Toggle file tree" })
 vim.keymap.set("n", "\\b", function() require("gitsigns").blame_line({ full = true }) end, { desc = "Blame line popup" })
 vim.keymap.set("n", "\\c", function() vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled()) end, { desc = "Toggle codelens" })
+vim.keymap.set("n", "\\i", function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end, { desc = "Toggle inlay hints" })
 
 vim.keymap.set("n", "\\q", function()
   local wins = vim.fn.getqflist({ winid = 0 }).winid
@@ -327,13 +384,6 @@ end, { desc = "Toggle loclist" })
 -- diagnostics
 vim.keymap.set("n", "<leader>d", function() vim.diagnostic.setloclist({ open = true }) end, { desc = "Show diagnostics" })
 
--- treesitter
-local move = require("nvim-treesitter-textobjects.move")
-vim.keymap.set({ "n", "x", "o" }, "]m", function() move.goto_next_start("@function.outer", "textobjects") end)
-vim.keymap.set({ "n", "x", "o" }, "[m", function() move.goto_previous_start("@function.outer", "textobjects") end)
-vim.keymap.set({ "n", "x", "o" }, "]]", function() move.goto_next_start("@class.outer", "textobjects") end)
-vim.keymap.set({ "n", "x", "o" }, "[[", function() move.goto_previous_start("@class.outer", "textobjects") end)
-
 -- misc
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>")
 vim.keymap.set("n", "<leader>nh", "<cmd>messages<cr>", { desc = "Notification history" })
@@ -348,7 +398,12 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-  callback = function() pcall(vim.treesitter.start) end,
+  callback = function()
+    if pcall(vim.treesitter.start) then
+      vim.wo[0][0].foldmethod = "expr"
+      vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+    end
+  end,
 })
 
 -- indent guide every `shiftwidth` columns
