@@ -185,7 +185,19 @@ require("nvim-treesitter-textobjects").setup({
 -- # LSPs
 require("mason").setup()
 require("mason-lspconfig").setup({
-  ensure_installed = { "cssls", "gopls", "jsonls", "ty", "lua_ls", "ts_ls", "yamlls" },
+  ensure_installed = {
+    "ty",
+    "ruff",
+    "djlsp",
+    "gopls",
+    "lua_ls",
+    "cssls",
+    "jsonls",
+    "yamlls",
+    "tsc",
+    "eslint",
+    "emmet_language_server",
+  },
 })
 require("mason-tool-installer").setup({
   ensure_installed = {
@@ -194,11 +206,21 @@ require("mason-tool-installer").setup({
   },
 })
 
+local prettier = { "prettierd", "prettier", stop_after_first = true }
+
 require("conform").setup({
   formatters_by_ft = {
     python = { "ruff_format", "ruff_organize_imports" },
+    htmldjango = { "djlint" },
+    javascript = prettier,
+    javascriptreact = prettier,
+    typescript = prettier,
+    typescriptreact = prettier,
+    css = prettier,
+    json = prettier,
+    yaml = prettier,
     lua = { "stylua" },
-    go = { "gofmt" },
+    go = { "goimpoprts", "gofumpt" },
   },
   format_on_save = {
     timeout_ms = 500,
