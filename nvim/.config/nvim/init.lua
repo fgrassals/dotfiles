@@ -28,30 +28,26 @@ vim.opt.list = true
 vim.opt.listchars:append({ leadmultispace = "▏   " })
 
 -- status line
-vim.schedule(function()
-  function _G.FileIcon()
-    local ok, icons = pcall(require, "mini.icons")
-    if not ok then
-      return ""
-    end
-    return icons.get("filetype", vim.bo.filetype) or ""
+function _G.FileIcon()
+  local ok, icons = pcall(require, "mini.icons")
+  if not ok then
+    return ""
   end
+  return icons.get("filetype", vim.bo.filetype) or ""
+end
 
-  function _G.GitBranch() return vim.b.gitsigns_head or "" end
+function _G.GitBranch() return vim.b.gitsigns_head or "" end
 
-  vim.o.statusline = "%{v:lua.FileIcon()} %f %m %= %{v:lua.GitBranch()}  %{%v:lua.vim.diagnostic.status()%}  %l,%c"
-end)
+vim.o.statusline = "%{v:lua.FileIcon()} %f %m %= %{%v:lua.vim.ui.progress_status()%}  %{v:lua.GitBranch()}  %{%v:lua.vim.diagnostic.status()%}  %l,%c"
 
 -- search
 vim.o.ignorecase = true
 vim.o.smartcase = true
-vim.o.incsearch = true
 
 -- indentation
 vim.o.expandtab = true
 vim.o.tabstop = 2
 vim.o.shiftwidth = 2
-vim.o.smartindent = true
 
 -- timing
 vim.o.updatetime = 250
@@ -59,9 +55,7 @@ vim.o.timeoutlen = 400
 
 -- files / persistence
 vim.o.undofile = true
-vim.o.undodir = vim.fn.stdpath("state") .. "/undo"
 -- vim.o.swapfile = true
-vim.o.backup = false
 vim.o.writebackup = false
 
 -- system clipboard
@@ -205,10 +199,7 @@ require("conform").setup({
 })
 
 -- # fuzzy finder
-require("fzf-lua").setup({
-  treesitter = { enabled = true },
-  open_files_do_not_replace_types = { "neo-tree", "notify", "terminal", "qf" },
-})
+require("fzf-lua").setup()
 
 -- # git
 require("gitsigns").setup()
@@ -273,16 +264,7 @@ vim.keymap.set("n", "<leader>gb", function() require("gitsigns").blame() end, { 
 -- lsp
 vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Definition" })
 vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { desc = "Declaration" })
-vim.keymap.set("n", "gr", vim.lsp.buf.references, { desc = "References" })
-vim.keymap.set("n", "gI", vim.lsp.buf.implementation, { desc = "Implementation" })
-vim.keymap.set("n", "gy", vim.lsp.buf.type_definition, { desc = "Type definition" })
-vim.keymap.set({ "n", "v" }, "<leader>cf", function() vim.lsp.buf.format({ async = true }) end, { desc = "Format" })
-
---navigation
-vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Window left" })
-vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Window down" })
-vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Window up" })
-vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Window right" })
+vim.keymap.set({ "n", "v" }, "<leader>cf", function() require("conform").format({ async = true, lsp_format = "fallback" }) end, { desc = "Format" })
 
 --toggles
 vim.keymap.set("n", "\\w", "<cmd>setlocal wrap!<cr>", { desc = "Toggle line wrap" })
@@ -315,9 +297,7 @@ vim.keymap.set("n", "\\l", function()
 end, { desc = "Toggle loclist" })
 
 -- diagnostics
-vim.keymap.set("n", "<leader>d", function() vim.diagnostic.setloclist({ open = true }) end)
-vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1, float = false }) end)
-vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1, float = false }) end)
+vim.keymap.set("n", "<leader>d", function() vim.diagnostic.setloclist({ open = true }) end, { desc = "Show diagnostics" })
 
 -- treesitter
 local move = require("nvim-treesitter-textobjects.move")
