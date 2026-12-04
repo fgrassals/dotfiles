@@ -95,7 +95,6 @@ vim.pack.add({
   "https://github.com/lewis6991/gitsigns.nvim",
   "https://github.com/nvim-lua/plenary.nvim",
   "https://github.com/NeogitOrg/neogit",
-  "https://github.com/rcarriga/nvim-notify",
   "https://github.com/stevearc/conform.nvim",
   "https://github.com/MunifTanjim/nui.nvim",
   "https://github.com/nvim-neo-tree/neo-tree.nvim",
@@ -235,15 +234,6 @@ require("fzf-lua").setup()
 require("gitsigns").setup()
 require("neogit").setup()
 
--- nvim-notify
-local notify = require("notify")
-notify.setup({
-  stages = "static",
-  timeout = 2000,
-  render = "wrapped-compact",
-})
-vim.notify = notify
-
 -- neo-tree
 require("neo-tree").setup({
   close_if_last_window = true,
@@ -338,7 +328,7 @@ vim.keymap.set({ "n", "x", "o" }, "[[", function() move.goto_previous_start("@cl
 
 -- misc
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>")
-vim.keymap.set("n", "<leader>nh", require("notify").history, { desc = "Notification history" })
+vim.keymap.set("n", "<leader>nh", "<cmd>messages<cr>", { desc = "Notification history" })
 vim.keymap.set("n", "<leader>ud", function() vim.pack.update() end, { desc = "Update plugins" })
 
 --------------------------
