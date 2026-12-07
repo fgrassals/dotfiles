@@ -27,7 +27,16 @@ vim.opt.diffopt:append("vertical")
 
 -- status line
 function _G.FileIcon() return require("mini.icons").get("filetype", vim.bo.filetype) or "" end
-vim.o.statusline = "%{v:lua.FileIcon()} %f %m %= %{%v:lua.vim.ui.progress_status()%}  %{get(b:,'gitsigns_head','')}  %{%v:lua.vim.diagnostic.status()%}  %l,%c"
+
+local mode_letters = { n = "N", i = "I", v = "V", V = "V", ["\22"] = "V", s = "S", S = "S", ["\19"] = "S", R = "R", c = "C", t = "T" }
+local mode_hl = { N = "Normal", I = "Insert", V = "Visual", R = "Replace", C = "Command" }
+function _G.ModeLetter()
+  local m = mode_letters[vim.api.nvim_get_mode().mode:sub(1, 1)] or "?"
+  return "%#ModeLetter" .. (mode_hl[m] or "Other") .. "# " .. m .. " %*"
+end
+
+vim.o.statusline =
+  " %{v:lua.FileIcon()} %f %m %= %{%v:lua.vim.ui.progress_status()%}  %{get(b:,'gitsigns_head','')}  %{%v:lua.vim.diagnostic.status()%}  %l,%c  %{%v:lua.ModeLetter()%} "
 
 -- search
 vim.o.ignorecase = true
@@ -107,11 +116,15 @@ require("catppuccin").setup({
   auto_integrations = true,
   no_italic = true,
   term_colors = true,
-  custom_highlights = function(colors)
+  custom_highlights = function(c)
     return {
-      ["@type"] = { fg = colors.text },
-      ["@type.builtin"] = { fg = colors.text },
-      ["@module"] = { fg = colors.text },
+      ["@type"] = { fg = c.text },
+      ["@type.builtin"] = { fg = c.text },
+      ["@module"] = { fg = c.text },
+      ModeLetterNormal = { fg = c.blue, bg = c.mantle },
+      ModeLetterInsert = { fg = c.red, bg = c.mantle },
+      ModeLetterVisual = { fg = c.lavender, bg = c.mantle },
+      ModeLetterCommand = { fg = c.peach, bg = c.mantle },
     }
   end,
 })
@@ -410,3 +423,8 @@ vim.api.nvim_create_autocmd("FileType", {
 local function set_indent_guide() vim.opt_local.listchars:append({ leadmultispace = "▏" .. (" "):rep(vim.fn.shiftwidth() - 1) }) end
 vim.api.nvim_create_autocmd("BufWinEnter", { callback = set_indent_guide })
 vim.api.nvim_create_autocmd("OptionSet", { pattern = { "shiftwidth", "tabstop" }, callback = set_indent_guide })
+
+-- redraw statusline on mode change
+vim.api.nvim_create_autocmd("ModeChanged", {
+  callback = function() vim.cmd.redrawstatus() end,
+})
