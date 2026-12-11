@@ -1,4 +1,6 @@
--- config for nvim 0.12 --
+-- config for nvim 0.13 --
+
+vim.loader.enable()
 
 ---------------------
 ------ Options ------
@@ -210,7 +212,6 @@ require("nvim-treesitter").install({
   "bash",
   "cpp",
   "css",
-  "diff",
   "dockerfile",
   "gitignore",
   "go",
@@ -400,14 +401,14 @@ vim.keymap.set("n", "<leader>d", function() vim.diagnostic.setloclist({ open = t
 -- misc
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>")
 vim.keymap.set("n", "<leader>nh", "<cmd>messages<cr>", { desc = "Notification history" })
-vim.keymap.set("n", "<leader>ud", function() vim.pack.update() end, { desc = "Update plugins" })
+vim.keymap.set("n", "<leader>ud", "<cmd>packupdate<cr>", { desc = "Update plugins" })
 
 --------------------------
 ------ Autocommands ------
 --------------------------
 -- highlight on yank
-vim.api.nvim_create_autocmd(vim.fn.has("nvim-0.13") == 1 and { "TextYankPost", "TextPutPost" } or "TextYankPost", {
-  callback = function() (vim.hl.hl_op or vim.hl.on_yank)() end,
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
+  callback = function() vim.hl.hl_op() end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {
