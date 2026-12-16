@@ -28,7 +28,7 @@ vim.o.mouse = "a"
 vim.opt.diffopt:append("vertical")
 
 -- status line
-function _G.FileIcon() return require("mini.icons").get("filetype", vim.bo.filetype) or "" end
+function _G.FileIcon() return _G.MiniIcons and MiniIcons.get("filetype", vim.bo.filetype) or "" end
 
 local mode_letters = { n = "N", i = "I", v = "V", V = "V", ["\22"] = "V", s = "S", S = "S", ["\19"] = "S", R = "R", c = "C", t = "T" }
 local mode_hl = { N = "Normal", I = "Insert", V = "Visual", R = "Replace", C = "Command" }
